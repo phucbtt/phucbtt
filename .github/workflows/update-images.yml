@@ -1,0 +1,29 @@
+name: Update profile images
+
+on:
+  schedule:
+    - cron: "23 17 * * *" # 00:23 in Hanoi
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: update-images
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/build.py live
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit if the images changed
+        run: |
+          git add assets
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update profile images"
+          git push
