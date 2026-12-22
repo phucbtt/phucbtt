@@ -308,6 +308,11 @@ if __name__ == "__main__":
         save(banner=banner(), status=status())
     elif mode == "live":
         day_counts, code_sizes = fetch(dt.datetime.now(dt.timezone.utc).date())
-        save(contributions=contributions(day_counts), languages=languages(code_sizes))
+        save(languages=languages(code_sizes))
+        print(f"{sum(day_counts.values())} contributions in the last {WEEKS} weeks")
+        if any(day_counts.values()):
+            save(contributions=contributions(day_counts))
+        else:  # a private profile can hide the counts from the API
+            print("::warning::GitHub returned no contributions; keeping the current calendar.")
     else:
         raise SystemExit(__doc__)
