@@ -16,9 +16,14 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - run: python3 scripts/build.py live
+      - name: Draw the images
+        run: |
+          echo "Using $TOKEN_SOURCE"
+          python3 scripts/build.py live
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          # A private profile shows its contributions only to its owner's token (scope read:user).
+          GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || github.token }}
+          TOKEN_SOURCE: ${{ secrets.PROFILE_TOKEN && 'PROFILE_TOKEN' || 'default token' }}
       - name: Commit if the images changed
         run: |
           git add assets
